@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spring '26 — Sahil Mandalia</title>
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.18/dist/lenis.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --bg: #f5f2eb;
+  --bg2: #eae6dc;
+  --text: #1a1a17;
+  --muted: #9a958a;
+  --accent: #c45d3e;
+  --accent2: #2d6a4f;
+  --border: #d6d0c4;
+  --card: #fff;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-family: 'Inter', system-ui, sans-serif; }
+body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+/* ═══ SCROLL PROGRESS ═══ */
+.scroll-line { position: fixed; top: 0; left: 0; height: 2px; background: var(--accent); z-index: 999; width: 0%; }
+
+/* ═══ FLOATING ORBS — Mouse-reactive ═══ */
+.orb-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.15;
+  will-change: transform;
+  transition: transform 0.3s ease-out;
+}
+
+.orb-1 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+  top: -10%; left: -10%;
+}
+
+.orb-2 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, var(--accent2) 0%, transparent 70%);
+  bottom: -15%; right: -10%;
+}
+
+.orb-3 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, #4a7fc4 0%, transparent 70%);
+  top: 40%; left: 50%;
+}
+
+/* ═══ FLOATING GEOMETRIC SHAPES ═══ */
+.geo-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.geo {
+  position: absolute;
+  border: 1px solid var(--border);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 1.5s ease;
+}
+
+.geo.visible { opacity: 0.25; }
+
+.geo-ring {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  top: 15%; right: 8%;
+}
+
+.geo-square {
+  width: 60px; height: 60px;
+  top: 60%; left: 5%;
+  transform: rotate(45deg);
+}
+
+.geo-line {
+  width: 200px; height: 0;
+  border-bottom: 1px solid var(--border);
+  top: 35%; left: 70%;
+  transform-origin: left center;
+}
+
+.geo-cross {
+  width: 40px; height: 40px;
+  top: 75%; right: 15%;
+  border: none;
+}
+
+.geo-cross::before, .geo-cross::after {
+  content: '';
+  position: absolute;
+  background: var(--border);
+}
+
+.geo-cross::before { width: 100%; height: 1px; top: 50%; }
+.geo-cross::after { width: 1px; height: 100%; left: 50%; }
+
+.geo-dots {
+  top: 25%; left: 3%;
+  width: 80px; height: 80px;
+  border: none;
+  background-image: radial-gradient(circle, var(--border) 1.5px, transparent 1.5px);
+  background-size: 12px 12px;
+}
+
+/* ═══ CURSOR GLOW ═══ */
+.cursor-glow {
+  position: fixed;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(196,93,62,0.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  transform: translate(-50%, -50%);
+  will-change: left, top;
+  transition: left 0.15s ease-out, top 0.15s ease-out;
+}
+
+/* ═══ MAGNETIC TEXT HOVER ═══ */
+.panel-num, .big-num-value, .dubai-num, .ring-pct {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ═══ SECTION DIVIDER LINES ═══ */
+.section-divider {
+  width: 100%;
+  height: 1px;
+  position: relative;
+  overflow: hidden;
+}
+
+.section-divider::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  animation: dividerSlide 3s ease-in-out infinite;
+}
+
+@keyframes dividerSlide {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* ═══ REVEAL CLIP ANIMATIONS ═══ */
+.clip-reveal {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.clip-reveal.visible {
+  clip-path: inset(0 0% 0 0);
+}
+
+/* ═══ NUMBER TICKER ═══ */
+@keyframes countPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.hc-num {
+  animation: countPulse 2s ease-in-out infinite;
+}
+
+/* ═══ GLOW EFFECT ON ACCENT ELEMENTS ═══ */
+.hero-title .accent {
+  text-shadow: 0 0 40px rgba(196,93,62,0.15);
+}
+
+.dubai-num {
+  text-shadow: 0 0 80px rgba(196,93,62,0.2);
+}
+
+/* ═══ FLOATING PARTICLES ═══ */
+.particles-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ═══ NOISE TEXTURE OVERLAY ═══ */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 998;
+}
+
+/* ═══ TYPOGRAPHY ═══ */
+.mono { font-family: 'Space Mono', monospace; }
+.tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ═══ HERO — Pinned & Parallax ═══ */
+.hero-wrap {
+  height: 180vh;
+  position: relative;
+}
+
+.hero-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.hero-bg-text {
+  position: absolute;
+  font-size: clamp(20rem, 50vw, 45rem);
+  font-weight: 900;
+  color: rgba(0,0,0,0.03);
+  line-height: 0.8;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.hero-name {
+  font-size: 0.7rem;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 16px;
+  will-change: transform, opacity;
+}
+
+.hero-title {
+  font-size: clamp(3.5rem, 10vw, 8rem);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -4px;
+  will-change: transform, opacity, filter;
+}
+
+.hero-title .accent { color: var(--accent); }
+
+.hero-sub {
+  font-size: 1rem;
+  color: var(--muted);
+  margin-top: 20px;
+  max-width: 360px;
+  line-height: 1.7;
+  will-change: transform, opacity;
+}
+
+.hero-countdown {
+  display: flex;
+  gap: 36px;
+  margin-top: 48px;
+  will-change: transform, opacity;
+}
+
+.hc-unit { text-align: center; }
+
+.hc-num {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(2.5rem, 5vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hc-sep {
+  font-size: clamp(2rem, 4vw, 3rem);
+  color: var(--border);
+  align-self: flex-start;
+  line-height: 1;
+  font-weight: 300;
+}
+
+.hc-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.scroll-cue {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  will-change: opacity;
+}
+
+.scroll-cue span {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.scroll-cue .line {
+  width: 1px;
+  height: 48px;
+  background: var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.scroll-cue .line::after {
+  content: '';
+  position: absolute;
+  width: 1px;
+  height: 48px;
+  background: var(--accent);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { top: -48px; }
+  50% { top: 48px; }
+}
+
+/* ═══ SECTION: BIG NUMBER (Pinned Scrub) ═══ */
+.big-num-wrap {
+  height: 250vh;
+  position: relative;
+}
+
+.big-num-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+}
+
+.big-num-value {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(6rem, 22vw, 16rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -8px;
+  will-change: transform, opacity;
+}
+
+.big-num-label {
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 16px;
+  will-change: opacity;
+}
+
+.big-num-bar {
+  width: min(80%, 500px);
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 32px;
+}
+
+.big-num-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  will-change: width;
+}
+
+.big-num-dates {
+  display: flex;
+  justify-content: space-between;
+  width: min(80%, 500px);
+  margin-top: 10px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+}
+
+/* Scene text that fades in/out during pin */
+.scene-text {
+  position: absolute;
+  bottom: 20%;
+  font-size: 0.8rem;
+  color: var(--muted);
+  letter-spacing: 2px;
+  will-change: opacity;
+  opacity: 0;
+}
+
+/* ═══ HORIZONTAL SCROLL SECTION ═══ */
+.hscroll-wrap {
+  height: 250vh;
+  position: relative;
+}
+
+.hscroll-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.hscroll-track {
+  display: flex;
+  gap: 0;
+  will-change: transform;
+  height: 100%;
+}
+
+.hscroll-panel {
+  min-width: 100vw;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px;
+  position: relative;
+}
+
+.hscroll-panel:nth-child(2) { background: var(--bg2); }
+.hscroll-panel:nth-child(4) { background: var(--bg2); }
+
+.panel-content {
+  max-width: 500px;
+  width: 100%;
+}
+
+.panel-num {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(4rem, 12vw, 7rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -3px;
+}
+
+.panel-label {
+  font-size: 0.65rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.panel-desc {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 16px;
+  line-height: 1.6;
+}
+
+.hscroll-progress {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+
+.hscroll-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: all 0.4s ease;
+}
+
+.hscroll-dot.active {
+  background: var(--accent);
+  transform: scale(1.4);
+}
+
+/* ═══ CLASS DAYS — SVG RING DRAW ═══ */
+.ring-section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  background: var(--bg2);
+}
+
+.ring-layout {
+  display: flex;
+  align-items: center;
+  gap: 60px;
+  max-width: 800px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ring-svg-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+}
+
+.ring-svg-wrap svg {
+  width: 220px;
+  height: 220px;
+  transform: rotate(-90deg);
+}
+
+.ring-bg { fill: none; stroke: var(--border); stroke-width: 3; }
+
+.ring-fill {
+  fill: none;
+  stroke: var(--accent2);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 565.48;
+  stroke-dashoffset: 565.48;
+  transition: stroke-dashoffset 2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ring-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.ring-pct {
+  font-family: 'Space Mono', monospace;
+  font-size: 2.4rem;
+  font-weight: 700;
+}
+
+.ring-sub {
+  font-size: 0.6rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ring-stats { flex: 1; min-width: 200px; }
+
+.ring-stat {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ring-stat:last-child { border: none; }
+
+.ring-stat-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.ring-stat-label {
+  font-size: 0.6rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ═══ FINALS — Split Text ═══ */
+.finals-section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+}
+
+.finals-inner { max-width: 700px; width: 100%; }
+
+.finals-header {
+  margin-bottom: 48px;
+}
+
+.finals-header h2 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 900;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+
+.finals-header h2 .word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(40px);
+  filter: blur(8px);
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.finals-header h2 .word.visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.final-card {
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 40px;
+  margin-bottom: 16px;
+  opacity: 0;
+  transform: translateY(50px) scale(0.97);
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.final-card.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.final-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  width: 0%;
+  transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
+}
+
+.final-card.visible::after { width: var(--progress); }
+
+.final-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.final-name {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.final-prof {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.final-when {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.final-right { text-align: right; }
+
+.final-days {
+  font-family: 'Space Mono', monospace;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.final-days-sub {
+  font-size: 0.55rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+/* ═══ DUBAI — Dramatic ═══ */
+.dubai-wrap {
+  height: 150vh;
+  position: relative;
+}
+
+.dubai-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--text);
+  color: var(--bg);
+  overflow: hidden;
+}
+
+.dubai-num {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(7rem, 25vw, 18rem);
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -8px;
+  will-change: transform, opacity;
+}
+
+.dubai-label {
+  font-size: 0.7rem;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: #666;
+  margin-top: 20px;
+}
+
+.dubai-date {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  color: #555;
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid #333;
+  display: inline-block;
+}
+
+.dubai-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: #555;
+  margin-bottom: 20px;
+}
+
+/* ═══ TIMELINE — Horizontal ═══ */
+.timeline-section {
+  padding: 100px 24px;
+  background: var(--bg2);
+  overflow: hidden;
+}
+
+.timeline-section h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin-bottom: 40px;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.timeline-months {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.tl-month { margin-bottom: 32px; }
+
+.tl-month-name {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.tl-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tl-day {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: default;
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.tl-day.anim {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tl-day .dow {
+  font-size: 0.4rem;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.tl-day.past { background: var(--text); color: var(--bg); border-color: var(--text); }
+.tl-day.today { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 4px 20px rgba(196,93,62,0.3); transform: scale(1.1); }
+.tl-day.today.anim { transform: scale(1.1); }
+.tl-day.future { background: transparent; color: var(--muted); }
+.tl-day.final-day { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+
+.tl-day:hover { transform: scale(1.12); z-index: 2; }
+
+.tl-legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.tl-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.65rem;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.tl-legend-dot { width: 10px; height: 10px; }
+
+/* ═══ DEADLINES SECTION ═══ */
+.deadlines-section {
+  padding: 100px 24px;
+  background: var(--bg2);
+}
+
+.deadlines-inner { max-width: 700px; margin: 0 auto; }
+
+.deadlines-header {
+  margin-bottom: 48px;
+}
+
+.deadlines-header h2 {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  line-height: 1;
+}
+
+.dl-month-group { margin-bottom: 36px; }
+
+.dl-month-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dl-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+  opacity: 0;
+  transform: translateX(-30px);
+  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dl-item.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.dl-item.past-item { opacity: 0.35; }
+.dl-item.past-item.visible { opacity: 0.35; }
+
+.dl-date {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  min-width: 52px;
+  padding-top: 2px;
+}
+
+.dl-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.dl-dot.mis323 { background: var(--accent); }
+.dl-dot.mis325 { background: #4a7fc4; }
+.dl-dot.anth170 { background: var(--accent2); }
+.dl-dot.arth287 { background: #8b6cc4; }
+
+.dl-details { flex: 1; }
+
+.dl-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.dl-course {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.dl-countdown {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: right;
+  min-width: 50px;
+  padding-top: 2px;
+}
+
+.dl-countdown.done { color: var(--accent2); }
+
+.dl-legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.dl-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.6rem;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.dl-legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* ═══ FOOTER ═══ */
+.footer {
+  padding: 60px 24px;
+  text-align: center;
+  background: var(--bg);
+}
+
+.footer-name {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--text);
+}
+
+.footer-details {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.footer-live {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  color: var(--border);
+  margin-top: 24px;
+}
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 600px) {
+  .hero-countdown { gap: 20px; }
+  .hc-sep { display: none; }
+  .ring-layout { gap: 30px; }
+  .ring-svg-wrap { width: 180px; height: 180px; }
+  .ring-svg-wrap svg { width: 180px; height: 180px; }
+  .hscroll-panel { padding: 40px 24px; }
+  .final-card { padding: 28px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ BACKGROUND LAYERS ═══ -->
+<div class="orb-container" id="orbContainer">
+  <div class="orb orb-1" id="orb1"></div>
+  <div class="orb orb-2" id="orb2"></div>
+  <div class="orb orb-3" id="orb3"></div>
+</div>
+
+<div class="geo-container" id="geoContainer">
+  <div class="geo geo-ring" id="geoRing"></div>
+  <div class="geo geo-square" id="geoSquare"></div>
+  <div class="geo geo-line" id="geoLine"></div>
+  <div class="geo geo-cross" id="geoCross"></div>
+  <div class="geo geo-dots" id="geoDots"></div>
+</div>
+
+<canvas class="particles-canvas" id="particlesCanvas"></canvas>
+<div class="cursor-glow" id="cursorGlow"></div>
+<div class="scroll-line" id="scrollLine"></div>
+
+<!-- ═══════════════════════════════════════════
+     HERO — Pinned with parallax layers
+     ═══════════════════════════════════════════ -->
+<div class="hero-wrap" id="heroWrap">
+  <div class="hero-pin" id="heroPin">
+    <div class="hero-bg-text" id="heroBg">'26</div>
+    <div class="hero-name" id="heroName">Sahil Mandalia</div>
+    <h1 class="hero-title" id="heroTitle">Spring<br><span class="accent">'26</span></h1>
+    <p class="hero-sub" id="heroSub">ANTH 170 &middot; MIS 325 &middot; ARTH 287B &middot; MIS 323<br>Four classes. Two finals. One paper. Then Dubai.</p>
+    <div class="hero-countdown" id="heroCountdown"></div>
+    <div class="scroll-cue" id="scrollCue">
+      <span>Scroll</span>
+      <div class="line"></div>
+    </div>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════════════
+     BIG NUMBER — Pinned scrub animation
+     ═══════════════════════════════════════════ -->
+<div class="big-num-wrap" id="bigNumWrap">
+  <div class="big-num-pin" id="bigNumPin">
+    <div class="tag" id="bigNumTag">Semester Progress</div>
+    <div class="big-num-value" id="bigNumValue">0.0%</div>
+    <div class="big-num-label" id="bigNumLabel">Complete</div>
+    <div class="big-num-bar">
+      <div class="big-num-bar-fill" id="bigNumBar"></div>
+    </div>
+    <div class="big-num-dates">
+      <span>Jan 20</span>
+      <span>May 13</span>
+    </div>
+    <div class="scene-text" id="sceneText1">Keep going.</div>
+    <div class="scene-text" id="sceneText2">You're past the halfway mark.</div>
+    <div class="scene-text" id="sceneText3">Almost there.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     HORIZONTAL SCROLL — 4 Stat Panels
+     ═══════════════════════════════════════════ -->
+<div class="hscroll-wrap" id="hscrollWrap">
+  <div class="hscroll-pin" id="hscrollPin">
+    <div class="hscroll-track" id="hscrollTrack">
+      <div class="hscroll-panel">
+        <div class="panel-content">
+          <div class="tag">Mon & Wed Only</div>
+          <div class="panel-num" id="panelClassLeft">--</div>
+          <div class="panel-label">Class Days Remaining</div>
+          <div class="panel-desc">Out of 28 total Monday & Wednesday class days this semester, excluding Spring Break and Rejuvenation Day.</div>
+        </div>
+      </div>
+      <div class="hscroll-panel">
+        <div class="panel-content">
+          <div class="tag">Until Last Final</div>
+          <div class="panel-num" id="panelCalDays">--</div>
+          <div class="panel-label">Calendar Days</div>
+          <div class="panel-desc">Calendar days until MIS 323 final wraps up on May 13 at 7:40 PM. Then it's over.</div>
+        </div>
+      </div>
+      <div class="hscroll-panel">
+        <div class="panel-content">
+          <div class="tag">Tick Tock</div>
+          <div class="panel-num" id="panelHours">--</div>
+          <div class="panel-label">Hours Left</div>
+          <div class="panel-desc">Every hour counts. Use them wisely. Or don't. Your call.</div>
+        </div>
+      </div>
+      <div class="hscroll-panel">
+        <div class="panel-content">
+          <div class="tag">The Big Picture</div>
+          <div class="panel-num" id="panelWeeks">--</div>
+          <div class="panel-label">Weeks Left</div>
+          <div class="panel-desc">That's it. That many weeks between you and freedom.</div>
+        </div>
+      </div>
+    </div>
+    <div class="hscroll-progress" id="hscrollDots">
+      <div class="hscroll-dot active"></div>
+      <div class="hscroll-dot"></div>
+      <div class="hscroll-dot"></div>
+      <div class="hscroll-dot"></div>
+    </div>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════════════
+     CLASS DAYS RING
+     ═══════════════════════════════════════════ -->
+<section class="ring-section">
+  <div class="ring-layout" id="ringSection">
+    <div class="ring-svg-wrap">
+      <svg viewBox="0 0 220 220">
+        <circle class="ring-bg" cx="110" cy="110" r="90"/>
+        <circle class="ring-fill" id="ringFill" cx="110" cy="110" r="90"/>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-pct" id="ringPct">0%</div>
+        <div class="ring-sub">Complete</div>
+      </div>
+    </div>
+    <div class="ring-stats">
+      <div class="ring-stat">
+        <div class="ring-stat-num" id="rsDone">0</div>
+        <div class="ring-stat-label">Days Done</div>
+      </div>
+      <div class="ring-stat">
+        <div class="ring-stat-num" id="rsLeft">0</div>
+        <div class="ring-stat-label">Days Remaining</div>
+      </div>
+      <div class="ring-stat">
+        <div class="ring-stat-num">28</div>
+        <div class="ring-stat-label">Total Class Days</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════════════
+     FINALS — Split text + cards
+     ═══════════════════════════════════════════ -->
+<section class="finals-section">
+  <div class="finals-inner">
+    <div class="finals-header">
+      <div class="tag" style="margin-bottom:12px;">The Finish Line</div>
+      <h2 id="finalsTitle">
+        <span class="word">Final</span>
+        <span class="word">Exams.</span>
+      </h2>
+    </div>
+
+    <div class="final-card" id="fc325">
+      <div class="final-row">
+        <div>
+          <div class="final-name">MIS 325</div>
+          <div class="final-prof">Eric Bunts & Soheil</div>
+          <div class="final-when">Mon, May 11 &middot; 12:50 PM &ndash; 2:50 PM</div>
+        </div>
+        <div class="final-right">
+          <div class="final-days" id="f325days">--</div>
+          <div class="final-days-sub" id="f325sub">days left</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="final-card" id="fc323">
+      <div class="final-row">
+        <div>
+          <div class="final-name">MIS 323</div>
+          <div class="final-prof">Last Final</div>
+          <div class="final-when">Wed, May 13 &middot; 5:40 PM &ndash; 7:40 PM</div>
+        </div>
+        <div class="final-right">
+          <div class="final-days" id="f323days">--</div>
+          <div class="final-days-sub" id="f323sub">days left</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     DEADLINES — All upcoming across all classes
+     ═══════════════════════════════════════════ -->
+<section class="deadlines-section" id="deadlinesSection">
+  <div class="deadlines-inner">
+    <div class="deadlines-header">
+      <div class="tag" style="margin-bottom:12px;">Your Semester</div>
+      <h2>What's Coming</h2>
+    </div>
+    <div id="deadlinesList"></div>
+    <div class="dl-legend">
+      <div class="dl-legend-item"><div class="dl-legend-dot" style="background:var(--accent)"></div> MIS 323</div>
+      <div class="dl-legend-item"><div class="dl-legend-dot" style="background:#4a7fc4"></div> MIS 325</div>
+      <div class="dl-legend-item"><div class="dl-legend-dot" style="background:var(--accent2)"></div> ANTH 170</div>
+      <div class="dl-legend-item"><div class="dl-legend-dot" style="background:#8b6cc4"></div> ARTH 287B</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     DUBAI — Dramatic reveal
+     ═══════════════════════════════════════════ -->
+<div class="dubai-wrap" id="dubaiWrap">
+  <div class="dubai-pin" id="dubaiPin">
+    <div>
+      <div class="dubai-tag" id="dubaiTag">Then You're Out</div>
+      <div class="dubai-num" id="dubaiNum">--</div>
+      <div class="dubai-label">Days Until Dubai</div>
+      <div class="dubai-date">May 15, 2026</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TIMELINE
+     ═══════════════════════════════════════════ -->
+<section class="timeline-section" id="timelineSection">
+  <h2>Every Single Day</h2>
+  <div class="timeline-months" id="timelineMonths"></div>
+  <div class="tl-legend">
+    <div class="tl-legend-item"><div class="tl-legend-dot" style="background:var(--text)"></div> Done</div>
+    <div class="tl-legend-item"><div class="tl-legend-dot" style="background:var(--accent)"></div> Today</div>
+    <div class="tl-legend-item"><div class="tl-legend-dot" style="border:1px solid var(--border)"></div> Upcoming</div>
+    <div class="tl-legend-item"><div class="tl-legend-dot" style="background:var(--accent2)"></div> Final</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+     ═══════════════════════════════════════════ -->
+<div class="footer">
+  <div class="footer-name">Sahil Mandalia</div>
+  <div class="footer-details">Binghamton University &middot; Spring 2026 &middot; MIS 323 & 325</div>
+  <div class="footer-live" id="footerLive">--</div>
+</div>
+
+<!-- ═══ LENIS SMOOTH SCROLL ═══ -->
+<script src="https://unpkg.com/lenis@1.3.18/dist/lenis.min.js"></script>
+
+<script>
+// ══════════════════════════════════════
+// DATA
+// ══════════════════════════════════════
+const CLASS_DAYS = [
+  '2026-01-21','2026-01-26','2026-01-28',
+  '2026-02-02','2026-02-04','2026-02-09','2026-02-11',
+  '2026-02-16','2026-02-18','2026-02-23','2026-02-25',
+  '2026-03-02','2026-03-04','2026-03-09','2026-03-11',
+  '2026-03-16','2026-03-18','2026-03-23','2026-03-25',
+  '2026-04-08','2026-04-13','2026-04-15','2026-04-20',
+  '2026-04-22','2026-04-27','2026-04-29',
+  '2026-05-04','2026-05-06'
+];
+const FINALS = [
+  { label:'MIS 325', date:new Date(2026,4,11,12,50), dateStr:'2026-05-11' },
+  { label:'MIS 323', date:new Date(2026,4,13,17,40), dateStr:'2026-05-13' }
+];
+const SEM_START = new Date(2026,0,20);
+const LAST_FINAL = new Date(2026,4,13,19,40);
+const DUBAI = new Date(2026,4,15);
+const TOTAL = CLASS_DAYS.length;
+
+// ══════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════
+const now = () => new Date();
+const sod = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const dBetween = (a,b) => Math.ceil((b-a)/864e5);
+const toStr = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
+const lerp = (a,b,t) => a + (b-a) * t;
+
+function diff(target) {
+  let ms = Math.max(0, target - now());
+  const d = Math.floor(ms/864e5); ms %= 864e5;
+  const h = Math.floor(ms/36e5); ms %= 36e5;
+  const m = Math.floor(ms/6e4); ms %= 6e4;
+  const s = Math.floor(ms/1e3);
+  return {d,h,m,s,total:Math.max(0,target-now())};
+}
+
+// ══════════════════════════════════════
+// LENIS INIT
+// ══════════════════════════════════════
+const lenis = new Lenis({
+  duration: 1.2,
+  easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+  touchMultiplier: 2,
+});
+
+function raf(time) {
+  lenis.raf(time);
+  requestAnimationFrame(raf);
+}
+requestAnimationFrame(raf);
+
+// ══════════════════════════════════════
+// SCROLL-DRIVEN ANIMATIONS
+// ══════════════════════════════════════
+function getProgress(el) {
+  const rect = el.getBoundingClientRect();
+  const top = rect.top;
+  const h = rect.height - window.innerHeight;
+  return clamp(-top / h, 0, 1);
+}
+
+function onScroll() {
+  const sy = window.scrollY;
+  const wh = window.innerHeight;
+  const docH = document.documentElement.scrollHeight;
+
+  // ── Scroll progress line ──
+  const scrollPct = sy / (docH - wh) * 100;
+  document.getElementById('scrollLine').style.width = scrollPct + '%';
+
+  // ── HERO parallax ──
+  const heroWrap = document.getElementById('heroWrap');
+  const heroP = getProgress(heroWrap);
+
+  const bgText = document.getElementById('heroBg');
+  const heroName = document.getElementById('heroName');
+  const heroTitle = document.getElementById('heroTitle');
+  const heroSub = document.getElementById('heroSub');
+  const heroCd = document.getElementById('heroCountdown');
+  const scrollCue = document.getElementById('scrollCue');
+
+  // Parallax speeds + fade out
+  bgText.style.transform = `translateY(${heroP * -200}px) scale(${1 + heroP * 0.3})`;
+  bgText.style.opacity = 1 - heroP * 2;
+
+  heroName.style.transform = `translateY(${heroP * -80}px)`;
+  heroName.style.opacity = 1 - heroP * 3;
+
+  heroTitle.style.transform = `translateY(${heroP * -120}px) scale(${1 + heroP * 0.15})`;
+  heroTitle.style.opacity = 1 - heroP * 2.5;
+  heroTitle.style.filter = `blur(${heroP * 10}px)`;
+
+  heroSub.style.transform = `translateY(${heroP * -60}px)`;
+  heroSub.style.opacity = 1 - heroP * 3;
+
+  heroCd.style.transform = `translateY(${heroP * -40}px)`;
+  heroCd.style.opacity = 1 - heroP * 3;
+
+  scrollCue.style.opacity = 1 - heroP * 5;
+
+  // ── BIG NUMBER scrub ──
+  const bigWrap = document.getElementById('bigNumWrap');
+  const bigP = getProgress(bigWrap);
+
+  const semTotal = LAST_FINAL - SEM_START;
+  const semDone = Math.min(now() - SEM_START, semTotal);
+  const realPct = Math.max(0, Math.min(100, (semDone/semTotal)*100));
+
+  // Scrub from 0 to real percentage
+  const displayPct = lerp(0, realPct, clamp(bigP * 3, 0, 1));
+  document.getElementById('bigNumValue').textContent = displayPct.toFixed(1) + '%';
+  document.getElementById('bigNumBar').style.width = displayPct.toFixed(1) + '%';
+
+  // Scene texts that appear at different scroll positions
+  const s1 = document.getElementById('sceneText1');
+  const s2 = document.getElementById('sceneText2');
+  const s3 = document.getElementById('sceneText3');
+
+  s1.style.opacity = bigP > 0.2 && bigP < 0.4 ? 1 : 0;
+  s2.style.opacity = bigP > 0.45 && bigP < 0.65 ? 1 : 0;
+  s3.style.opacity = bigP > 0.7 && bigP < 0.9 ? 1 : 0;
+
+  // Scale effect on the number
+  const numScale = 1 + Math.sin(bigP * Math.PI) * 0.08;
+  document.getElementById('bigNumValue').style.transform = `scale(${numScale})`;
+
+  // ── HORIZONTAL SCROLL ──
+  const hWrap = document.getElementById('hscrollWrap');
+  const hP = getProgress(hWrap);
+  const track = document.getElementById('hscrollTrack');
+  const totalPanels = 4;
+  const maxShift = (totalPanels - 1) * 100;
+  track.style.transform = `translateX(-${hP * maxShift}vw)`;
+
+  // Dots
+  const activePanel = Math.min(totalPanels - 1, Math.floor(hP * totalPanels));
+  document.querySelectorAll('.hscroll-dot').forEach((dot, i) => {
+    dot.classList.toggle('active', i === activePanel);
+  });
+
+  // ── DUBAI parallax ──
+  const dubaiWrap = document.getElementById('dubaiWrap');
+  const dP = getProgress(dubaiWrap);
+
+  const dubaiNum = document.getElementById('dubaiNum');
+  const dubaiTag = document.getElementById('dubaiTag');
+
+  dubaiNum.style.transform = `translateY(${(1-dP) * 60}px) scale(${lerp(0.8, 1, clamp(dP*3, 0, 1))})`;
+  dubaiNum.style.opacity = clamp(dP * 4, 0, 1);
+  dubaiTag.style.opacity = clamp(dP * 3, 0, 1);
+}
+
+lenis.on('scroll', onScroll);
+window.addEventListener('scroll', onScroll, { passive: true });
+
+// ══════════════════════════════════════
+// INTERSECTION OBSERVERS
+// ══════════════════════════════════════
+// Ring section
+const ringObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      updateRing();
+    }
+  });
+}, { threshold: 0.2 });
+ringObs.observe(document.getElementById('ringSection'));
+
+// Finals — split text
+const finalsObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      // Animate words
+      document.querySelectorAll('#finalsTitle .word').forEach((w, i) => {
+        setTimeout(() => w.classList.add('visible'), i * 200);
+      });
+    }
+  });
+}, { threshold: 0.3 });
+finalsObs.observe(document.getElementById('finalsTitle'));
+
+// Final cards
+document.querySelectorAll('.final-card').forEach(card => {
+  const cardObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.3 });
+  cardObs.observe(card);
+});
+
+// Timeline day chips — staggered
+const tlObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const days = e.target.querySelectorAll('.tl-day');
+      days.forEach((d, i) => {
+        setTimeout(() => d.classList.add('anim'), i * 40);
+      });
+      tlObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+// ══════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════
+let timelineBuilt = false;
+
+function updateRing() {
+  const todayStr = toStr(now());
+  let done = 0, remaining = 0;
+  CLASS_DAYS.forEach(ds => { if (ds <= todayStr) done++; else remaining++; });
+  const pct = (done/TOTAL)*100;
+
+  document.getElementById('ringPct').textContent = pct.toFixed(0) + '%';
+  document.getElementById('rsDone').textContent = done;
+  document.getElementById('rsLeft').textContent = remaining;
+
+  const circ = 2 * Math.PI * 90;
+  document.getElementById('ringFill').style.strokeDashoffset = circ - (pct/100)*circ;
+}
+
+function render() {
+  const n = now();
+  const todayStr = toStr(n);
+
+  // Hero countdown
+  const u = diff(LAST_FINAL);
+  document.getElementById('heroCountdown').innerHTML =
+    `<div class="hc-unit"><div class="hc-num">${u.d}</div><div class="hc-label">Days</div></div>`+
+    `<div class="hc-sep">:</div>`+
+    `<div class="hc-unit"><div class="hc-num">${String(u.h).padStart(2,'0')}</div><div class="hc-label">Hours</div></div>`+
+    `<div class="hc-sep">:</div>`+
+    `<div class="hc-unit"><div class="hc-num">${String(u.m).padStart(2,'0')}</div><div class="hc-label">Min</div></div>`+
+    `<div class="hc-sep">:</div>`+
+    `<div class="hc-unit"><div class="hc-num">${String(u.s).padStart(2,'0')}</div><div class="hc-label">Sec</div></div>`;
+
+  // Horizontal scroll panels
+  let done = 0, remaining = 0;
+  CLASS_DAYS.forEach(ds => { if (ds <= todayStr) done++; else remaining++; });
+
+  const calDays = dBetween(sod(n), sod(LAST_FINAL));
+  document.getElementById('panelClassLeft').textContent = remaining;
+  document.getElementById('panelCalDays').textContent = Math.max(0, calDays);
+  document.getElementById('panelHours').textContent = Math.max(0, Math.floor(u.total/36e5));
+  document.getElementById('panelWeeks').textContent = Math.max(0, (calDays/7).toFixed(1));
+
+  // Finals
+  FINALS.forEach((f, i) => {
+    const fd = diff(f.date);
+    const dEl = document.getElementById(i===0 ? 'f325days' : 'f323days');
+    const sEl = document.getElementById(i===0 ? 'f325sub' : 'f323sub');
+    const card = document.getElementById(i===0 ? 'fc325' : 'fc323');
+
+    if (fd.total <= 0) {
+      dEl.textContent = 'Done';
+      sEl.textContent = 'completed';
+      card.style.setProperty('--progress', '100%');
+    } else {
+      dEl.textContent = fd.d + 'd ' + fd.h + 'h';
+      sEl.textContent = 'remaining';
+      const fTotal = f.date - SEM_START;
+      const fElapsed = Math.min(n - SEM_START, fTotal);
+      card.style.setProperty('--progress', Math.min(100, (fElapsed/fTotal)*100).toFixed(1) + '%');
+    }
+  });
+
+  // Dubai
+  const dubaiD = dBetween(sod(n), DUBAI);
+  document.getElementById('dubaiNum').textContent = Math.max(0, dubaiD);
+
+  // Footer
+  document.getElementById('footerLive').textContent = 'Live \u00b7 ' + n.toLocaleString();
+
+  // Timeline (build once)
+  if (!timelineBuilt) {
+    buildTimeline(todayStr);
+    timelineBuilt = true;
+  }
+}
+
+function buildTimeline(todayStr) {
+  const allDays = [...CLASS_DAYS, ...FINALS.map(f => f.dateStr)];
+  const unique = [...new Set(allDays)].sort();
+  const months = {};
+  unique.forEach(ds => {
+    const k = ds.slice(0,7);
+    if (!months[k]) months[k] = [];
+    months[k].push(ds);
+  });
+
+  const mNames = {
+    '2026-01':'January','2026-02':'February','2026-03':'March',
+    '2026-04':'April','2026-05':'May'
+  };
+
+  let html = '';
+  Object.keys(months).sort().forEach(key => {
+    html += `<div class="tl-month"><div class="tl-month-name">${mNames[key] || key}</div><div class="tl-days">`;
+    months[key].forEach(ds => {
+      const d = new Date(ds+'T00:00:00');
+      const dow = ['SU','MO','TU','WE','TH','FR','SA'][d.getDay()];
+      const isFinal = FINALS.some(f => f.dateStr === ds);
+      let cls = 'future';
+      if (isFinal) cls = 'final-day';
+      else if (ds === todayStr) cls = 'today';
+      else if (ds < todayStr) cls = 'past';
+      html += `<div class="tl-day ${cls}"><span class="dow">${dow}</span>${parseInt(ds.slice(8))}</div>`;
+    });
+    html += '</div></div>';
+  });
+
+  document.getElementById('timelineMonths').innerHTML = html;
+
+  // Observe each month for staggered animation
+  document.querySelectorAll('.tl-month').forEach(m => tlObs.observe(m));
+}
+
+// ══════════════════════════════════════
+// DEADLINES DATA & RENDER
+// ══════════════════════════════════════
+const DEADLINES = [
+  { date:'2026-03-18', title:'Quiz 2', course:'MIS 323', dot:'mis323' },
+  { date:'2026-03-20', title:'Assignment 4 Due', course:'MIS 325', dot:'mis325' },
+  { date:'2026-04-01', title:'Deliverable 2 Due', course:'MIS 323', dot:'mis323' },
+  { date:'2026-04-08', title:'Midterm Exam', course:'MIS 325', dot:'mis325' },
+  { date:'2026-04-13', title:'Exam 2', course:'MIS 323', dot:'mis323' },
+  { date:'2026-04-27', title:'Quiz 3 + Deliverable 3', course:'MIS 323', dot:'mis323' },
+  { date:'2026-04-29', title:'Team Presentations', course:'MIS 323', dot:'mis323' },
+  { date:'2026-05-01', title:'Assignment 5 Due', course:'MIS 325', dot:'mis325' },
+  { date:'2026-05-04', title:'Team Presentations (contd.)', course:'MIS 323', dot:'mis323' },
+  { date:'2026-05-06', title:'Final Paper Due (5 PM)', course:'ANTH 170', dot:'anth170' },
+  { date:'2026-05-11', title:'Final Exam — 12:50 PM', course:'MIS 325', dot:'mis325' },
+  { date:'2026-05-13', title:'Final Exam — 5:40 PM', course:'MIS 323', dot:'mis323' },
+];
+
+function buildDeadlines() {
+  const todayStr = toStr(now());
+  const months = {};
+  const mNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  DEADLINES.forEach(dl => {
+    const key = dl.date.slice(0,7);
+    if (!months[key]) months[key] = [];
+    months[key].push(dl);
+  });
+
+  let html = '';
+  Object.keys(months).sort().forEach(key => {
+    const [yr, mo] = key.split('-');
+    html += `<div class="dl-month-group"><div class="dl-month-label">${mNames[parseInt(mo)-1]} ${yr}</div>`;
+    months[key].forEach(dl => {
+      const d = new Date(dl.date+'T00:00:00');
+      const dayNum = d.getDate();
+      const dayName = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
+      const isPast = dl.date < todayStr;
+      const daysAway = dBetween(sod(now()), new Date(dl.date+'T00:00:00'));
+
+      let countdownText;
+      if (isPast) countdownText = 'Done';
+      else if (daysAway === 0) countdownText = 'Today';
+      else if (daysAway === 1) countdownText = '1d';
+      else countdownText = daysAway + 'd';
+
+      html += `<div class="dl-item${isPast ? ' past-item' : ''}">`;
+      html += `<div class="dl-date">${dayName} ${dayNum}</div>`;
+      html += `<div class="dl-dot ${dl.dot}"></div>`;
+      html += `<div class="dl-details"><div class="dl-title">${dl.title}</div><div class="dl-course">${dl.course}</div></div>`;
+      html += `<div class="dl-countdown${isPast ? ' done' : ''}">${countdownText}</div>`;
+      html += `</div>`;
+    });
+    html += `</div>`;
+  });
+
+  document.getElementById('deadlinesList').innerHTML = html;
+
+  // Observe deadline items for stagger animation
+  const dlItems = document.querySelectorAll('.dl-item');
+  const dlObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        // Stagger within viewport batch
+        const items = [...document.querySelectorAll('.dl-item:not(.visible)')];
+        const idx = items.indexOf(e.target);
+        setTimeout(() => e.target.classList.add('visible'), idx * 80);
+        dlObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  dlItems.forEach(item => dlObs.observe(item));
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+render();
+buildDeadlines();
+setInterval(render, 1000);
+onScroll();
+
+// ══════════════════════════════════════
+// PARTICLES — Canvas floating dots
+// ══════════════════════════════════════
+const canvas = document.getElementById('particlesCanvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+// Create particles
+for (let i = 0; i < 50; i++) {
+  particles.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    size: Math.random() * 2 + 0.5,
+    speedX: (Math.random() - 0.5) * 0.3,
+    speedY: (Math.random() - 0.5) * 0.3,
+    opacity: Math.random() * 0.15 + 0.05,
+  });
+}
+
+function drawParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  particles.forEach(p => {
+    // Gentle mouse repulsion
+    const dx = p.x - mouseX;
+    const dy = p.y - mouseY;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist < 200) {
+      const force = (200 - dist) / 200 * 0.5;
+      p.x += (dx / dist) * force;
+      p.y += (dy / dist) * force;
+    }
+
+    p.x += p.speedX;
+    p.y += p.speedY;
+
+    // Wrap around
+    if (p.x < -10) p.x = canvas.width + 10;
+    if (p.x > canvas.width + 10) p.x = -10;
+    if (p.y < -10) p.y = canvas.height + 10;
+    if (p.y > canvas.height + 10) p.y = -10;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(26, 26, 23, ${p.opacity})`;
+    ctx.fill();
+  });
+
+  // Draw faint connections between close particles
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(26, 26, 23, ${0.03 * (1 - dist/120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ══════════════════════════════════════
+// MOUSE TRACKING — Cursor glow + orbs
+// ══════════════════════════════════════
+const cursorGlow = document.getElementById('cursorGlow');
+const orb1 = document.getElementById('orb1');
+const orb2 = document.getElementById('orb2');
+const orb3 = document.getElementById('orb3');
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+
+  // Cursor glow follows mouse
+  cursorGlow.style.left = e.clientX + 'px';
+  cursorGlow.style.top = e.clientY + 'px';
+
+  // Orbs drift toward mouse with lag
+  const cx = (e.clientX / window.innerWidth - 0.5) * 2;
+  const cy = (e.clientY / window.innerHeight - 0.5) * 2;
+
+  orb1.style.transform = `translate(${cx * 40}px, ${cy * 30}px)`;
+  orb2.style.transform = `translate(${cx * -30}px, ${cy * -20}px)`;
+  orb3.style.transform = `translate(${cx * 20}px, ${cy * -40}px)`;
+});
+
+// ══════════════════════════════════════
+// GEOMETRIC SHAPES — Scroll parallax + reveal
+// ══════════════════════════════════════
+const geos = document.querySelectorAll('.geo');
+let geoRevealed = false;
+
+function updateGeos() {
+  const sy = window.scrollY;
+
+  if (!geoRevealed && sy > 50) {
+    geos.forEach((g, i) => {
+      setTimeout(() => g.classList.add('visible'), i * 200);
+    });
+    geoRevealed = true;
+  }
+
+  // Parallax float based on scroll
+  const geoRing = document.getElementById('geoRing');
+  const geoSquare = document.getElementById('geoSquare');
+  const geoLine = document.getElementById('geoLine');
+  const geoCross = document.getElementById('geoCross');
+  const geoDots = document.getElementById('geoDots');
+
+  geoRing.style.transform = `translateY(${sy * -0.08}px) rotate(${sy * 0.02}deg)`;
+  geoSquare.style.transform = `rotate(${45 + sy * 0.05}deg) translateY(${sy * 0.06}px)`;
+  geoLine.style.transform = `scaleX(${clamp(0.3 + sy * 0.001, 0.3, 1)}) rotate(${sy * -0.01}deg)`;
+  geoCross.style.transform = `rotate(${sy * 0.08}deg)`;
+  geoDots.style.transform = `translateY(${sy * 0.04}px)`;
+}
+
+// Hook into existing scroll
+const origOnScroll = onScroll;
+onScroll = function() {
+  origOnScroll();
+  updateGeos();
+
+  // Orb opacity shift on scroll
+  const scrollFrac = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
+  orb1.style.opacity = 0.15 - scrollFrac * 0.1;
+  orb2.style.opacity = 0.1 + scrollFrac * 0.08;
+  orb3.style.opacity = 0.12 * Math.sin(scrollFrac * Math.PI);
+};
+
+lenis.on('scroll', onScroll);
+
+// Initial entrance animations
+window.addEventListener('load', () => {
+  document.getElementById('heroName').style.animation = 'fadeIn 1s 0.1s both';
+  document.getElementById('heroTitle').style.animation = 'fadeIn 1s 0.3s both';
+  document.getElementById('heroSub').style.animation = 'fadeIn 1s 0.5s both';
+  document.getElementById('heroCountdown').style.animation = 'fadeIn 1s 0.7s both';
+  document.getElementById('scrollCue').style.animation = 'fadeIn 1s 1.2s both';
+
+  // Add the style dynamically
+  const s = document.createElement('style');
+  s.textContent = '@keyframes fadeIn { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }';
+  document.head.appendChild(s);
+});
+</script>
+
+</body>
+</html>
